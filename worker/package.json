@@ -1,0 +1,7 @@
+{
+  "name": "taskpilot-worker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "start": "node src/worker.js" },
+  "dependencies": { "bullmq": "^5.34.3", "ioredis": "^5.4.1" }
+}

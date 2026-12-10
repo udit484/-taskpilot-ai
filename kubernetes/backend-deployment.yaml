@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskpilot-backend
+  namespace: taskpilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: taskpilot-backend
+  template:
+    metadata:
+      labels:
+        app: taskpilot-backend
+    spec:
+      containers:
+        - name: backend
+          image: YOUR_REGISTRY/taskpilot-backend:latest
+          ports:
+            - containerPort: 4000
+          env:
+            - name: PORT
+              value: "4000"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: taskpilot-secrets
+                  key: database-url
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskpilot-backend
+  namespace: taskpilot
+spec:
+  selector:
+    app: taskpilot-backend
+  ports:
+    - port: 4000
+      targetPort: 4000
+  type: ClusterIP

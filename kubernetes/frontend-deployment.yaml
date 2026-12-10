@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskpilot-frontend
+  namespace: taskpilot
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: taskpilot-frontend
+  template:
+    metadata:
+      labels:
+        app: taskpilot-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: YOUR_REGISTRY/taskpilot-frontend:latest
+          ports:
+            - containerPort: 5173
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskpilot-frontend
+  namespace: taskpilot
+spec:
+  selector:
+    app: taskpilot-frontend
+  ports:
+    - port: 5173
+      targetPort: 5173
+  type: ClusterIP
