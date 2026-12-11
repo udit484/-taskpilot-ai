@@ -1,14 +1,16 @@
-
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
-# Install OpenSSL required by Prisma
-RUN apk add --no-cache openssl
+# Upgrade Alpine packages and install Prisma's OpenSSL dependency
+RUN apk upgrade --no-cache && apk add --no-cache openssl
+
+# Update npm bundled inside the Node image
+RUN npm install -g npm@latest
 
 COPY package*.json ./
 
-RUN npm install
+RUN npm ci
 
 COPY prisma ./prisma
 
