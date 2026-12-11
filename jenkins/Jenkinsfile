@@ -6,6 +6,7 @@ pipeline {
     nodejs 'NodeJS-20'
   }
 
+
   environment {
     DOCKER_IMAGE = 'taskpilot-backend'
     IMAGE_TAG = "${BUILD_NUMBER}"
