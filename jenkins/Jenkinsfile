@@ -1,5 +1,10 @@
+
 pipeline {
   agent any
+
+  tools {
+    nodejs 'NodeJS-20'
+  }
 
   environment {
     DOCKER_IMAGE = 'taskpilot-backend'
@@ -8,7 +13,9 @@ pipeline {
 
   stages {
     stage('Checkout') {
-      steps { checkout scm }
+      steps {
+        checkout scm
+      }
     }
 
     stage('Backend install') {
@@ -21,7 +28,11 @@ pipeline {
     }
 
     stage('Backend tests') {
-      steps { dir('backend') { sh 'npm test' } }
+      steps {
+        dir('backend') {
+          sh 'npm test'
+        }
+      }
     }
 
     stage('Frontend build') {
@@ -37,9 +48,25 @@ pipeline {
       steps {
         script {
           def scannerHome = tool 'SonarScanner'
+
           withSonarQubeEnv('sonarqube') {
-            sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=taskpilot-ai -Dsonar.sources=backend/src,frontend/src -Dsonar.tests=backend/src -Dsonar.test.inclusions=**/*.test.js"
+            sh """
+              ${scannerHome}/bin/sonar-scanner \
+                -Dsonar.projectKey=taskpilot-ai \
+                -Dsonar.projectName=TaskPilot-AI \
+                -Dsonar.sources=backend/src,frontend/src \
+                -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/** \
+                -Dsonar.sourceEncoding=UTF-8
+            """
           }
+        }
+      }
+    }
+
+    stage('SonarQube Quality Gate') {
+      steps {
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
         }
       }
     }
@@ -63,12 +90,11 @@ pipeline {
         sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL taskpilot-backend:${IMAGE_TAG}'
       }
     }
-
-    // Add a registry push and deployment stage after configuring credentials,
-    // image repository names, Kubernetes credentials and an approval policy.
   }
 
   post {
-    always { cleanWs() }
+    always {
+      cleanWs()
+    }
   }
 }
